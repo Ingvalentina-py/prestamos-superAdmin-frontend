@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oficinas</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <script src="../assets/auth.js"></script>
+  <script src="../assets/api.js"></script>
+  <script src="../assets/ui.js"></script>
+  <script>
+    requireRole("superadmin");
+
+    async function loadPage() {
+      const data = await apiFetch("/offices");
+      const items = data.items || [];
+
+      sidebarLayout({
+        active: "offices",
+        title: "Gestión de oficinas",
+        subtitle: "Crea oficinas y su administrador inicial.",
+        content: `
+          <div class="card" style="margin-bottom:18px;">
+            <div class="section-header">
+              <div>
+                <strong>Nueva oficina</strong>
+              </div>
+            </div>
+
+            <form id="officeForm" class="form-grid">
+              <div class="field-group">
+                <label class="field-label" for="officeName">Nombre de la oficina</label>
+                <input id="officeName" placeholder="Ej. Oficina Norte" required />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="officeCode">Código de la oficina</label>
+                <input id="officeCode" placeholder="Ej. oficina-norte" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="adminName">Nombre del administrador</label>
+                <input id="adminName" placeholder="Nombre completo" required />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="adminEmail">Correo del administrador</label>
+                <input id="adminEmail" type="email" placeholder="Correo electrónico" required />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="adminPhone">Teléfono</label>
+                <input id="adminPhone" placeholder="Teléfono" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="adminPassword">Contraseña inicial</label>
+                <input id="adminPassword" type="password" placeholder="Contraseña" required />
+              </div>
+
+              <button class="btn-primary" type="submit">Crear oficina</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="section-header">
+              <div>
+                <strong>Listado de oficinas</strong>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Oficina</th>
+                    <th>Código</th>
+                    <th>Admins</th>
+                    <th>Cobradores</th>
+                    <th>Clientes</th>
+                    <th>Créditos</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${items.length ? items.map((item) => `
+                    <tr>
+                      <td data-label="Oficina">${item.name}</td>
+                      <td data-label="Código">${item.code}</td>
+                      <td data-label="Admins">${item.adminCount}</td>
+                      <td data-label="Cobradores">${item.collectorCount}</td>
+                      <td data-label="Clientes">${item.clientCount}</td>
+                      <td data-label="Créditos">${item.creditCount}</td>
+                    </tr>
+                  `).join("") : `
+                    <tr>
+                      <td data-label="Resultado">No hay oficinas registradas.</td>
+                    </tr>
+                  `}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `
+      });
+
+      document.getElementById("officeForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        try {
+          await apiFetch("/offices", {
+            method: "POST",
+            body: JSON.stringify({
+              officeName: document.getElementById("officeName").value.trim(),
+              officeCode: document.getElementById("officeCode").value.trim(),
+              adminName: document.getElementById("adminName").value.trim(),
+              adminEmail: document.getElementById("adminEmail").value.trim(),
+              adminPhone: document.getElementById("adminPhone").value.trim(),
+              adminPassword: document.getElementById("adminPassword").value.trim()
+            })
+          });
+
+          showToast("Oficina creada correctamente", "success");
+          setTimeout(() => window.location.reload(), 700);
+        } catch (error) {
+          showToast(error.message, "error");
+        }
+      });
+    }
+
+    loadPage().catch((err) => showToast(err.message, "error"));
+  </script>
+</body>
+</html>

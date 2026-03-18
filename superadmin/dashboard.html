@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Super Admin</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <script src="../assets/auth.js"></script>
+  <script src="../assets/api.js"></script>
+  <script src="../assets/ui.js"></script>
+  <script>
+    requireRole("superadmin");
+
+    async function loadPage() {
+      const data = await apiFetch("/dashboard");
+      const m = data.metrics;
+
+      sidebarLayout({
+        active: "dashboard",
+        title: "Dashboard Super Admin",
+        subtitle: "Resumen global del sistema.",
+        content: `
+          <div class="grid cards">
+            <div class="card">
+              <h3>Oficinas activas</h3>
+              <div class="metric">${m.totalOffices}</div>
+            </div>
+            <div class="card">
+              <h3>Administradores</h3>
+              <div class="metric">${m.totalAdmins}</div>
+            </div>
+            <div class="card">
+              <h3>Cobradores</h3>
+              <div class="metric">${m.totalCollectors}</div>
+            </div>
+            <div class="card">
+              <h3>Clientes</h3>
+              <div class="metric">${m.totalClients}</div>
+            </div>
+            <div class="card">
+              <h3>Créditos</h3>
+              <div class="metric">${m.totalCredits}</div>
+            </div>
+          </div>
+        `
+      });
+    }
+
+    loadPage().catch((err) => showToast(err.message, "error"));
+  </script>
+</body>
+</html>
